@@ -7,8 +7,10 @@ const articles = defineCollection({
     title: z.string().optional(),
     date: z.string().or(z.date()).optional(),
     summary: z.string().optional(),
+    subtitle: z.string().optional(),
     category: z.string().optional(),
     featured: z.boolean().optional(),
+    tags: z.array(z.string()).optional(),
   })
 });
 
