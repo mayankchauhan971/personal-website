@@ -113,7 +113,9 @@ const initialCounts = {
                     article.data.category === 'learn-in-public' ? 'text-pink-500' :
                     'text-purple-500'
                   }`}>
-                    {article.data.category}
+                    {article.data.category === 'learn-in-public' ? 'Learn in Public' :
+                     article.data.category === 'personalGrowth' ? 'Personal Growth' :
+                     article.data.category.charAt(0).toUpperCase() + article.data.category.slice(1)}
                   </span>
                   
                   {article.data.date && (
@@ -201,7 +203,9 @@ const initialCounts = {
                   article.category === 'learn-in-public' ? 'text-pink-500' :
                   'text-purple-500'
                 }">
-                  ${article.category}
+                  ${article.category === 'learn-in-public' ? 'Learn in Public' :
+                    article.category === 'personalGrowth' ? 'Personal Growth' :
+                    article.category.charAt(0).toUpperCase() + article.category.slice(1)}
                 </span>
                 
                 ${dateStr ? `<time datetime="${article.date}">${dateStr}</time>` : ''}

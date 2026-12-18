@@ -31,9 +31,10 @@ const relatedArticles = allArticles
           article.data.category === 'engineering' ? 'text-blue-300 bg-blue-500/20' :
           article.data.category === 'product' ? 'text-green-300 bg-green-500/20' :
           article.data.category === 'curiosity' ? 'text-orange-300 bg-orange-500/20' :
+          article.data.category === 'learn-in-public' ? 'text-pink-300 bg-pink-500/20' :
           'text-purple-300 bg-purple-500/20'
         }`}>
-          {article.data.category.charAt(0).toUpperCase() + article.data.category.slice(1)}
+          {article.data.category === 'learn-in-public' ? 'Learn in Public' : (article.data.category.charAt(0).toUpperCase() + article.data.category.slice(1))}
         </span>
         {article.data.featured && (
           <span class="bg-yellow-400 text-slate-900 px-3 py-1 text-sm font-bold rounded">
@@ -85,7 +86,7 @@ const relatedArticles = allArticles
     </header>
 
     <!-- Article Content -->
-    <div class="prose prose-lg max-w-none mb-16">
+    <div class="article-prose max-w-none mb-16">
       <Content />
     </div>
 
@@ -135,9 +136,10 @@ const relatedArticles = allArticles
                   relatedArticle.data.category === 'engineering' ? 'text-blue-300 bg-blue-500/20' :
                   relatedArticle.data.category === 'product' ? 'text-green-300 bg-green-500/20' :
                   relatedArticle.data.category === 'curiosity' ? 'text-orange-300 bg-orange-500/20' :
+                  relatedArticle.data.category === 'learn-in-public' ? 'text-pink-300 bg-pink-500/20' :
                   'text-purple-300 bg-purple-500/20'
                 }`}>
-                  {relatedArticle.data.category.charAt(0).toUpperCase() + relatedArticle.data.category.slice(1)}
+                  {relatedArticle.data.category === 'learn-in-public' ? 'Learn in Public' : (relatedArticle.data.category.charAt(0).toUpperCase() + relatedArticle.data.category.slice(1))}
                 </span>
               </div>
               <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">
@@ -186,73 +188,88 @@ const relatedArticles = allArticles
   </div>
 </BaseLayout>
 
-<style>
-  /* Custom prose styles for light and dark theme article formatting */
-  .prose {
+<style is:global>
+  /* Custom prose styles for light and dark theme article formatting.
+     Must be global because markdown-rendered elements do not receive
+     Astro's scoped style attributes. Scoped via .article-prose wrapper. */
+  .article-prose {
     @apply text-gray-700 dark:text-gray-300;
   }
-  
-  .prose h2 {
+
+  .article-prose h2 {
     @apply text-2xl font-bold text-gray-900 dark:text-white mt-12 mb-6 font-mono;
   }
-  
-  .prose h3 {
+
+  .article-prose h3 {
     @apply text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4 font-mono;
   }
-  
-  .prose h4 {
+
+  .article-prose h4 {
     @apply text-lg font-semibold text-gray-900 dark:text-white mt-6 mb-3 font-mono;
   }
-  
-  .prose p {
+
+  .article-prose p {
     @apply mb-6 leading-relaxed text-gray-700 dark:text-gray-300;
   }
-  
-  .prose pre {
+
+  .article-prose pre {
     @apply bg-gray-100 dark:bg-slate-800/60 border border-gray-300 dark:border-slate-600 text-gray-800 dark:text-gray-100 rounded-lg p-4 overflow-x-auto;
   }
-  
-  .prose code {
+
+  .article-prose code {
     @apply bg-gray-100 dark:bg-slate-800/60 text-orange-600 dark:text-yellow-300 px-2 py-1 rounded text-sm font-mono;
   }
-  
-  .prose pre code {
+
+  .article-prose pre code {
     @apply bg-transparent text-gray-800 dark:text-gray-100 p-0;
   }
-  
-  .prose blockquote {
+
+  .article-prose blockquote {
     @apply border-l-4 border-orange-500 dark:border-yellow-400 pl-6 italic text-gray-600 dark:text-gray-400 my-8 bg-gray-50 dark:bg-slate-800/50 py-4 rounded-r;
   }
-  
-  .prose ul, .prose ol {
+
+  .article-prose ul, .article-prose ol {
     @apply mb-6 pl-6;
   }
-  
-  .prose li {
+
+  .article-prose ol {
+    @apply list-decimal;
+  }
+
+  .article-prose ul {
+    @apply list-disc;
+  }
+
+  .article-prose li {
     @apply mb-2 text-gray-700 dark:text-gray-300;
   }
-  
-  .prose strong {
-    @apply text-gray-900 dark:text-white;
+
+  .article-prose li > p {
+    @apply mb-2;
   }
-  
-  .prose a {
+
+  .article-prose strong {
+    @apply text-gray-900 dark:text-white font-bold;
+  }
+
+  .article-prose a {
     @apply text-orange-600 dark:text-yellow-400 hover:text-orange-700 dark:hover:text-yellow-300 underline decoration-dotted underline-offset-2;
   }
-  
-  .prose table {
+
+  .article-prose table {
     @apply w-full border-collapse border border-gray-300 dark:border-slate-600 my-6;
+    display: table;
   }
-  
-  .prose th {
-    @apply border border-gray-300 dark:border-slate-600 bg-gray-100 dark:bg-slate-800/60 text-gray-900 dark:text-white p-3 font-semibold;
+
+  .article-prose th {
+    @apply border border-gray-300 dark:border-slate-600 bg-gray-100 dark:bg-slate-800/60 text-gray-900 dark:text-white p-3 font-semibold text-left;
   }
-  
-  .prose td {
-    @apply border border-gray-300 dark:border-slate-600 p-3 text-gray-700 dark:text-gray-300;
+
+  .article-prose td {
+    @apply border border-gray-300 dark:border-slate-600 p-3 text-gray-700 dark:text-gray-300 align-top;
   }
-  
-  .prose hr {
+
+  .article-prose hr {
     @apply border-gray-300 dark:border-slate-600 my-8;
   }
 </style>
