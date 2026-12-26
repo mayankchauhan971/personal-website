@@ -86,8 +86,6 @@ We need some way to incorporate positional information into the token representa
 
 This is where positional encoding comes in.
 
-**[PLEASE REVIEW]**
-
 The model incorporates positional information using mechanisms such as positional embeddings or Rotary Position Embeddings (RoPE), depending on the architecture.
 
 With positional embeddings, positional information is added to the token embeddings. With RoPE, positional information is incorporated into the Query and Key vectors inside the attention mechanism.
@@ -244,8 +242,6 @@ The output of one transformer layer becomes the input for the next transformer l
 
 Each layer progressively transforms the token representations, allowing them to incorporate more contextual information and learned patterns.
 
-**[PLEASE REVIEW]**
-
 There are two other important components inside transformer layers that we haven't discussed yet: residual connections and layer normalisation.
 
 ### Residual connections
@@ -351,8 +347,6 @@ Each layer progressively transforms the token representations, allowing them to 
 Once the representations pass through all the transformer layers, we have the final hidden states.
 
 But how do we actually get the next token from these representations?
-
-**[PLEASE REVIEW]**
 
 We take the final hidden representation corresponding to the last input token and pass it through a final layer normalisation and an output projection, commonly called unembedding.
 
