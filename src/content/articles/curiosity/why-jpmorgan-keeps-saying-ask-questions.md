@@ -1,7 +1,7 @@
 ---
 title: "Why Everyone at JPMorgan Keeps Saying 'Ask Questions' - The Hidden Growth Secret"
 date: "2024-01-15"
-category: "personalGrowth"
+category: "curiosity"
 subtitle: "There's a reason senior leaders constantly encourage questioning. It's not just politeness - it's a strategic career accelerator."
 featured: false
 tags: ["career"]
