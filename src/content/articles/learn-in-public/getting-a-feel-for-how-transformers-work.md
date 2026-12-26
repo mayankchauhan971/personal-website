@@ -1,6 +1,6 @@
 ---
 title: "Getting a feel for how Transformers work"
-category: "engineering"
+category: "learn-in-public"
 summary: "A high-level walkthrough of what happens inside a transformer, from tokenization and embeddings to attention, MLPs, training, and inference."
 tags: ["llms", "transformers", "ai"]
 ---
