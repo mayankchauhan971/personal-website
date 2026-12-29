@@ -10,7 +10,8 @@ const localArticlesByCategory = {
   engineering: localArticles.filter(article => article.data.category === 'engineering'),
   product: localArticles.filter(article => article.data.category === 'product'),
   curiosity: localArticles.filter(article => article.data.category === 'curiosity'),
-  'learn-in-public': localArticles.filter(article => article.data.category === 'learn-in-public')
+  'learn-in-public': localArticles.filter(article => article.data.category === 'learn-in-public'),
+  notes: localArticles.filter(article => article.data.category === 'notes')
 };
 
 // Calculate total counts (will be updated client-side)
@@ -19,7 +20,8 @@ const initialCounts = {
   engineering: localArticlesByCategory.engineering.length,
   product: localArticlesByCategory.product.length,
   curiosity: localArticlesByCategory.curiosity.length,
-  'learn-in-public': localArticlesByCategory['learn-in-public'].length
+  'learn-in-public': localArticlesByCategory['learn-in-public'].length,
+  notes: localArticlesByCategory.notes.length
 };
 ---
 
@@ -65,6 +67,12 @@ const initialCounts = {
         >
           Learn in Public
         </button>
+        <button 
+          class="article-filter px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+          data-category="notes"
+        >
+          Notes
+        </button>
       </div>
     </section>
 
@@ -88,12 +96,12 @@ const initialCounts = {
               <div class="flex-1">
                 <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
                   <a href={`/articles/${article.id}`} class="block">
-                    {article.data.title}
+                    {article.data.title ?? (article.data.quote ? `“${article.data.quote}”` : '')}
                   </a>
                 </h2>
                 
                 <p class="text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">
-                  {article.data.summary ?? article.data.subtitle}
+                  {article.data.summary ?? article.data.subtitle ?? (article.data.source ? `— ${article.data.source}` : '')}
                 </p>
                 
                 <div class="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
@@ -102,6 +110,7 @@ const initialCounts = {
                     article.data.category === 'product' ? 'text-green-500' :
                     article.data.category === 'curiosity' ? 'text-orange-500' :
                     article.data.category === 'learn-in-public' ? 'text-pink-500' :
+                    article.data.category === 'notes' ? 'text-teal-500' :
                     'text-purple-500'
                   }`}>
                     {article.data.category === 'learn-in-public' ? 'Learn in Public' :
@@ -191,6 +200,7 @@ const initialCounts = {
                   article.category === 'product' ? 'text-green-500' :
                   article.category === 'curiosity' ? 'text-orange-500' :
                   article.category === 'learn-in-public' ? 'text-pink-500' :
+                  article.category === 'notes' ? 'text-teal-500' :
                   'text-purple-500'
                 }">
                   ${article.category === 'learn-in-public' ? 'Learn in Public' :
