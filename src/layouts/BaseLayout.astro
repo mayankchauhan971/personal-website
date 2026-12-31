@@ -3,11 +3,14 @@ const { title, description = "Personal website showcasing my journey and writing
 
 // Get current page for navigation active state
 const pathname = Astro.url.pathname;
-const currentPage = pathname === '/' ? 'home' : 
-                   pathname.startsWith('/path') ? 'path' : 
-                   pathname.startsWith('/consistency') ? 'consistency' : 
-                   pathname.startsWith('/weekly-notes') ? 'weekly-notes' : 
-                   pathname.startsWith('/about') ? 'about' : 'home';
+const currentPage =
+  pathname.startsWith('/about') || pathname.startsWith('/path')
+    ? 'about'
+    : pathname.startsWith('/weekly-notes')
+      ? 'weekly-notes'
+      : pathname === '/' || pathname.startsWith('/articles')
+        ? 'writing'
+        : '';
 ---
 
 <!DOCTYPE html>
@@ -41,52 +44,39 @@ const currentPage = pathname === '/' ? 'home' :
       }
     </script>
   </head>
-  <body class="bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-gray-100 font-mono transition-colors duration-200">
+  <body class="bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-gray-100 font-mono text-body transition-colors duration-200">
     <nav class="border-b border-gray-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm transition-colors duration-200">
       <div class="max-w-6xl mx-auto px-6 py-6">
         <div class="flex justify-between items-center">
-          <div class="flex space-x-8">
-            <a 
-              href="/" 
-              class={`nav-link text-lg font-medium hover:text-gray-600 dark:hover:text-gray-300 transition-colors relative pb-1 ${
-                currentPage === 'home' ? 'active text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'
+          <nav class="flex space-x-8" aria-label="Main navigation">
+            <a
+              href="/"
+              aria-current={currentPage === 'writing' ? 'page' : undefined}
+              class={`nav-link text-nav font-medium hover:text-gray-600 dark:hover:text-gray-300 transition-colors relative pb-1 ${
+                currentPage === 'writing' ? 'active text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'
               }`}
             >
-              Home
+              Writing
             </a>
-            <a 
-              href="/path" 
-              class={`nav-link text-lg font-medium hover:text-gray-600 dark:hover:text-gray-300 transition-colors relative pb-1 ${
-                currentPage === 'path' ? 'active text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'
-              }`}
-            >
-              Path
-            </a>
-            <!-- <a 
-              href="/consistency" 
-              class={`nav-link text-lg font-medium hover:text-gray-600 dark:hover:text-gray-300 transition-colors relative pb-1 ${
-                currentPage === 'consistency' ? 'active text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'
-              }`}
-            >
-              Consistency
-            </a> -->
-            <a 
-              href="/weekly-notes" 
-              class={`nav-link text-lg font-medium hover:text-gray-600 dark:hover:text-gray-300 transition-colors relative pb-1 ${
+            <a
+              href="/weekly-notes"
+              aria-current={currentPage === 'weekly-notes' ? 'page' : undefined}
+              class={`nav-link text-nav font-medium hover:text-gray-600 dark:hover:text-gray-300 transition-colors relative pb-1 ${
                 currentPage === 'weekly-notes' ? 'active text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'
               }`}
             >
               Weekly Notes
             </a>
-            <a 
-              href="/about" 
-              class={`nav-link text-lg font-medium hover:text-gray-600 dark:hover:text-gray-300 transition-colors relative pb-1 ${
+            <a
+              href="/about"
+              aria-current={currentPage === 'about' ? 'page' : undefined}
+              class={`nav-link text-nav font-medium hover:text-gray-600 dark:hover:text-gray-300 transition-colors relative pb-1 ${
                 currentPage === 'about' ? 'active text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'
               }`}
             >
               About
             </a>
-          </div>
+          </nav>
           
           <!-- Theme Toggle -->
           <button 
@@ -112,7 +102,7 @@ const currentPage = pathname === '/' ? 'home' :
     </main>
     
     <footer class="border-t border-gray-200 dark:border-slate-700 py-8 mt-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm transition-colors duration-200">
-      <div class="max-w-6xl mx-auto px-6 text-center text-gray-600 dark:text-gray-400">
+      <div class="max-w-6xl mx-auto px-6 text-center text-meta text-gray-600 dark:text-gray-400">
         <p>&copy; 2026 Personal Website.</p>
       </div>
     </footer>

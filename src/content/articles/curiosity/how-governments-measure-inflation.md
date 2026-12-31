@@ -1,6 +1,7 @@
 ---
 title: "How Do Governments Actually Measure Inflation?"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "Behind every inflation number lies a complex system tracking 299 commodities. Here's how economists turn grocery prices into economic indicators."
 featured: false
 tags: ["economics"]

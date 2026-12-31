@@ -1,6 +1,7 @@
 ---
 title: "Why Your Loan Just Got Expensive - The Interest Rate Game Explained"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "Central banks are pulling economic levers that directly impact your wallet. Here's how interest rates control everything from your mortgage to inflation."
 featured: false
 tags: ["economics"]

@@ -1,43 +1,55 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import timelineData from '../content/timeline.json';
+import personalTimelineData from '../content/personal-timeline.json';
 
-// Get local featured articles
-const allArticles = await getCollection('articles');
-const localFeaturedArticles = allArticles
-  .filter(article => article.data.featured)
-  .sort((a, b) => {
-    if (!a.data.date && !b.data.date) return 0;
-    if (!a.data.date) return 1; // a goes to bottom
-    if (!b.data.date) return -1; // b goes to bottom
-    return new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
-  })
-  .slice(0, 2);
+// Combine and sort timeline data
+const allTimelineItems = [
+  ...timelineData.map(item => ({ ...item, type: 'professional' as const })),
+  ...personalTimelineData.map(item => ({ ...item, type: 'personal' as const }))
+].sort((a, b) => {
+  // Handle both "YYYY-MM" and "YYYY" formats
+  const dateA = a.date.includes('-') ? a.date : `${a.date}-01`;
+  const dateB = b.date.includes('-') ? b.date : `${b.date}-01`;
+  return new Date(dateB).getTime() - new Date(dateA).getTime();
+}) as any[];
 
-// Get RSS articles for featured section (will be fetched client-side)
+// Group items by year
+const groupedByYear = allTimelineItems.reduce((acc, item) => {
+  // Extract year from date (handle both "YYYY-MM" and "YYYY" formats)
+  const year = item.date.includes('-') ? item.date.split('-')[0] : item.date;
+  if (!acc[year]) {
+    acc[year] = [];
+  }
+  acc[year].push(item);
+  return acc;
+}, {} as Record<string, any[]>);
+
+// Convert to sorted array of [year, items] pairs
+const yearGroups = Object.entries(groupedByYear).sort((a, b) => parseInt(b[0]) - parseInt(a[0])) as [string, any[]][];
 ---
 
-<BaseLayout title="Mayank Chauhan - Software Engineer">
+<BaseLayout title="About - Mayank Chauhan" description="About Mayank Chauhan — software engineer, background in product management, and the journey so far.">
   <div class="max-w-6xl mx-auto px-6 py-16">
-    <!-- Terminal-style Header Section -->
+    <!-- About introduction -->
     <section class="mb-16">
       <!-- Comment line -->
-      <div class="text-green-600 dark:text-green-400 text-lg mb-4 font-mono">
+      <div class="text-green-600 dark:text-green-400 text-meta mb-4 font-mono">
         // hi my name is
       </div>
-      
+
       <!-- Main name display -->
-              <div class="mb-8">
-          <h1 class="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-4 font-mono">
-            <span class="text-yellow-600 dark:text-yellow-400">&lt;</span>Mayank | मयंक<span class="text-yellow-600 dark:text-yellow-400">/&gt;</span>
-          </h1>
-        </div>
-      
+      <div class="mb-8">
+        <h1 class="text-page-title font-bold text-gray-900 dark:text-white mb-4 font-mono">
+          <span class="text-yellow-600 dark:text-yellow-400">&lt;</span>Mayank | मयंक<span class="text-yellow-600 dark:text-yellow-400">/&gt;</span>
+        </h1>
+      </div>
+
       <!-- Pronunciation button -->
       <div class="mb-8">
-        <button 
+        <button
           id="pronounce-name"
-          class="inline-flex items-center text-gray-600 dark:text-gray-300 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-lg"
+          class="inline-flex items-center text-gray-600 dark:text-gray-300 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors text-link"
           aria-label="Pronounce my name"
         >
           <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -46,14 +58,14 @@ const localFeaturedArticles = allArticles
           pronunciation
         </button>
       </div>
-      
+
       <!-- Description -->
-      <div class="max-w-3xl mb-8 space-y-6 text-lg md:text-xl text-gray-600 dark:text-gray-300 leading-relaxed font-mono">
+      <div class="max-w-3xl mb-8 space-y-2 text-body text-gray-600 dark:text-gray-300 font-mono">
         <p>
-          I'm a <span class="text-gray-900 dark:text-white font-semibold">backend engineer</span> currently working at  
+          I'm a <span class="text-gray-900 dark:text-white font-semibold">backend engineer</span> currently working at
           <span class="text-green-600 dark:text-green-400 font-bold">Uber</span> with a background in product management—giving me a strong sense of both how systems scale and why they matter.
         </p>
-        
+
         <p>
           I love building things, writing about them and sharing my learnings, hoping I'll help a few people along the way.
         </p>
@@ -70,82 +82,218 @@ const localFeaturedArticles = allArticles
 
         <p>Also: cats.</p>
       </div>
-      
-      <!-- Social Links -->
-      <div class="flex space-x-8 text-lg">
-        <a 
-          href="https://www.linkedin.com/in/mayankchauhan971/" 
+    </section>
+
+    <!-- Narrative from the Path page -->
+    <section class="mb-16">
+      <h2 class="text-title font-bold text-gray-900 dark:text-white mb-8 font-mono">My Journey</h2>
+      <div class="text-body text-gray-600 dark:text-gray-300 max-w-4xl font-mono space-y-2">
+        <p>
+          I started with a degree in Electronics and Communication from NSIT (now NSUT). After a couple of years working with microcontrollers and PCBs, I realized I enjoyed problem-solving more than electronics itself.
+        </p>
+        <p>
+          I taught myself programming, got hooked on solving problems (and yes, chasing that “Accepted” dopamine on LeetCode), which led to an internship at InterviewBit—one of India's early platforms for software interview prep.
+        </p>
+        <p>
+          That's where things clicked: coding wasn't the goal, building was. I spent my final year working on my first startup—Pelrio, a SaaS product for Italian restaurants to manage finances—which eventually exited. That experience taught me a humbling lesson: building is hard, but building a business is harder.
+        </p>
+        <p>
+          Curious about the “why” behind products, I moved into a Product Management role at Sprinklr, working in the social media space—something I've always been deeply interested in.
+        </p>
+        <p>
+          Two years later, I missed the craft of building and writing code (pre Claude Code era). I switched back to engineering—and haven't looked back since.
+        </p>
+        <p>
+          When I'm not working, you'll find me working on one of the dozen ideas/problem statements of little apps/scripts/startups/world changing ideas or whatever that piques my interest. Hit me up for brainstorming anything and everything.
+        </p>
+        <p>
+          I enjoy being active, these days it's limited to running &amp; badminton. Back in Glasgow, I had hiked most of the scottish mountains in 50KM radius from Glasgow. Now it's time for the Himalayas :)
+        </p>
+        <p>
+          If I could help you in any way, please do reach out to me, I may have been in your shoes and know how it feels :)
+        </p>
+        <p>
+          Checkout my side projects - <a href="https://mayankchauhan.start.page/" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline font-mono">mayankchauhan.start.page</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="mb-16">
+      <h2 class="text-title font-bold text-gray-900 dark:text-white mb-10 font-mono">Timeline</h2>
+
+      <!-- Desktop: Two-column layout -->
+      <div class="hidden md:block">
+        <div class="relative">
+          <!-- Central timeline line -->
+          <div class="absolute left-1/2 transform -translate-x-px h-full w-0.5 bg-gray-300 dark:bg-slate-600"></div>
+
+          <div class="space-y-16">
+            {yearGroups.map(([year, items]) => (
+              <div class="year-group">
+                <!-- Year header -->
+                <div class="relative mb-8">
+                  <div class="absolute left-1/2 transform -translate-x-1/2 z-20">
+                    <div class="bg-white dark:bg-slate-900 px-4 py-2 border-2 border-gray-300 dark:border-slate-600 rounded-full">
+                      <span class="text-meta font-bold text-gray-900 dark:text-white">{year}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Items for this year -->
+                <div class="space-y-12 pt-8">
+                  {items.map((item) => (
+                    <div class="relative">
+                      <!-- Timeline dot -->
+                      <div class="absolute left-1/2 transform -translate-x-1/2 z-10 top-6">
+                        <div class={`w-4 h-4 rounded-full border-4 border-white dark:border-slate-900 ${
+                          item.type === 'professional' ? 'bg-blue-400' : 'bg-green-400'
+                        }`}></div>
+                      </div>
+
+                      <!-- Content grid -->
+                      <div class="grid grid-cols-2 gap-8">
+                        {item.type === 'professional' ? (
+                          <!-- Left side content (Professional) -->
+                          <>
+                            <div class="flex justify-end">
+                              <div class="w-full bg-white/60 dark:bg-slate-800/60 border border-gray-300 dark:border-slate-600 rounded-lg p-6 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors text-right">
+                                {item.isTagVisible !== false && (
+                                  <div class="flex items-center justify-end mb-3">
+                                    <span class="text-meta uppercase tracking-wide mr-3 text-blue-200">
+                                      {item.type}
+                                    </span>
+                                    <div class="w-3 h-3 rounded-full bg-blue-400"></div>
+                                  </div>
+                                )}
+                                <h3 class="text-title font-semibold text-gray-900 dark:text-white mb-2">{item.title}</h3>
+                                {item.company && <p class="text-blue-600 dark:text-blue-400 font-bold text-body mb-2">{item.company}</p>}
+                                <p class="text-body text-gray-500 dark:text-gray-400 mb-3 whitespace-pre-line">{item.description}</p>
+                                {item.tech && (item.isTagVisible !== false) && (
+                                  <div class="flex flex-wrap gap-2 justify-end">
+                                    {item.tech.map(tech => (
+                                      <span class="px-2 py-1 text-meta bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-gray-300 rounded">{tech}</span>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div></div>
+                          </>
+                        ) : (
+                          <!-- Right side content (Personal) -->
+                          <>
+                            <div></div>
+                            <div class="flex justify-start">
+                              <div class="w-full bg-white/60 dark:bg-slate-800/60 border border-gray-300 dark:border-slate-600 rounded-lg p-6 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors">
+                                {item.isTagVisible !== false && (
+                                  <div class="flex items-center mb-3">
+                                    <div class="w-3 h-3 rounded-full mr-3 bg-green-400"></div>
+                                    <span class="text-meta uppercase tracking-wide text-green-200">
+                                      {item.type}
+                                    </span>
+                                  </div>
+                                )}
+                                <h3 class="text-title font-semibold text-gray-900 dark:text-white mb-2">{item.title}</h3>
+                                {item.company && <p class="text-gray-600 dark:text-gray-300 font-medium text-body mb-2">{item.company}</p>}
+                                <p class="text-body text-gray-500 dark:text-gray-400 mb-3 whitespace-pre-line">{item.description}</p>
+                                {item.tech && (item.isTagVisible !== false) && (
+                                  <div class="flex flex-wrap gap-2">
+                                    {item.tech.map(tech => (
+                                      <span class="px-2 py-1 text-meta bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-gray-300 rounded">{tech}</span>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile: Single column -->
+      <div class="md:hidden">
+        <div class="relative">
+          <!-- Timeline line -->
+          <div class="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-300 dark:bg-slate-600"></div>
+
+          <div class="space-y-12">
+            {yearGroups.map(([year, items]) => (
+              <div class="year-group-mobile">
+                <!-- Year header -->
+                <div class="mb-8">
+                  <div class="bg-white dark:bg-slate-900 px-4 py-2 border-2 border-gray-300 dark:border-slate-600 rounded-full inline-block ml-16">
+                    <span class="text-meta font-bold text-gray-900 dark:text-white">{year}</span>
+                  </div>
+                </div>
+
+                <!-- Items for this year -->
+                <div class="space-y-8">
+                  {items.map((item) => (
+                    <div class="timeline-item flex items-start">
+                      <!-- Timeline dot -->
+                      <div class={`w-4 h-4 rounded-full border-4 border-white dark:border-slate-900 z-10 mt-2 mr-6 flex-shrink-0 ${
+                        item.type === 'professional' ? 'bg-blue-400' : 'bg-green-400'
+                      }`}></div>
+
+                      <!-- Content -->
+                      <div class="flex-1 bg-white/60 dark:bg-slate-800/60 border border-gray-300 dark:border-slate-600 rounded-lg p-6">
+                        {item.isTagVisible !== false && (
+                          <div class="flex items-center mb-3">
+                            <div class={`w-3 h-3 rounded-full mr-3 ${
+                              item.type === 'professional' ? 'bg-blue-400' : 'bg-green-400'
+                            }`}></div>
+                            <span class={`text-meta font-semibold uppercase tracking-wide ${
+                              item.type === 'professional' ? 'text-blue-400' : 'text-green-400'
+                            }`}>
+                              {item.type}
+                            </span>
+                          </div>
+                        )}
+                        <h3 class="text-title font-semibold text-gray-900 dark:text-white mb-2">{item.title}</h3>
+                        {item.company && <p class="text-gray-600 dark:text-gray-300 font-medium text-body mb-2">{item.company}</p>}
+                        <p class="text-body text-gray-500 dark:text-gray-400 mb-3 whitespace-pre-line">{item.description}</p>
+                        {item.tech && (item.isTagVisible !== false) && (
+                          <div class="flex flex-wrap gap-2">
+                            {item.tech.map(tech => (
+                              <span class="px-2 py-1 text-meta bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-gray-300 rounded">{tech}</span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Social links -->
+    <section class="border-t border-gray-300 dark:border-slate-700 pt-8">
+      <div class="flex space-x-8 text-link">
+        <a
+          href="https://www.linkedin.com/in/mayankchauhan971/"
           target="_blank"
           rel="noopener noreferrer"
           class="text-gray-600 dark:text-gray-300 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors underline decoration-dotted underline-offset-4"
         >
           LinkedIn
         </a>
-        <a 
+        <a
           href="mailto:mayankchauhan971@gmail.com"
           class="text-gray-600 dark:text-gray-300 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors underline decoration-dotted underline-offset-4"
         >
           Email
-        </a>
-      </div>
-    </section>
-
-    <!-- Featured Writing Section -->
-    <section class="mb-16">
-      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-12 font-mono">My Writings</h2>
-      
-      <div class="grid md:grid-cols-2 gap-8" id="featured-articles">
-        {localFeaturedArticles.map(article => (
-          <article class="border border-yellow-600/50 dark:border-yellow-400 rounded-lg p-6 hover:bg-white dark:hover:bg-slate-800/70 transition-all duration-300 bg-white/60 dark:bg-slate-800/40 shadow-sm hover:shadow-md">
-            <!-- Category and date -->
-            <div class="flex items-center gap-4 mb-4">
-              <span class={`px-3 py-1 text-sm font-medium rounded ${
-                article.data.category === 'engineering' ? 'bg-blue-500/20 text-blue-300' :
-                article.data.category === 'product' ? 'bg-green-500/20 text-green-300' :
-                article.data.category === 'curiosity' ? 'bg-orange-500/20 text-orange-300' :
-                'bg-purple-500/20 text-purple-300'
-              }`}>
-                {article.data.category.charAt(0).toUpperCase() + article.data.category.slice(1)}
-              </span>
-              {article.data.date && (
-                <time class="text-gray-500 dark:text-gray-400 text-sm">
-                  {new Date(article.data.date).toLocaleDateString('en-US', {
-                    month: 'long',
-                    day: 'numeric',
-                    year: 'numeric'
-                  })}
-                </time>
-              )}
-            </div>
-            
-            <!-- Article title -->
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 leading-tight">
-              <a 
-                href={`/articles/${article.id}`} 
-                class="hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors"
-              >
-                {article.data.title}
-              </a>
-            </h3>
-            
-            <!-- Article summary -->
-            <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
-              {article.data.summary ?? article.data.subtitle}
-            </p>
-          </article>
-        ))}
-      </div>
-      
-      <!-- View all articles link -->
-      <div class="mt-12">
-        <a 
-          href="/"
-          class="inline-flex items-center text-lg text-gray-600 dark:text-gray-300 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors font-mono underline decoration-dotted underline-offset-4"
-        >
-          View all articles
-          <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-          </svg>
         </a>
       </div>
     </section>
@@ -161,90 +309,47 @@ const localFeaturedArticles = allArticles
     // Name pronunciation functionality
     const pronounceBtn = document.getElementById('pronounce-name');
     const nameAudio = document.getElementById('name-audio');
-    
+
     pronounceBtn?.addEventListener('click', () => {
       const audioElement = document.getElementById('name-audio');
       if (audioElement && audioElement instanceof HTMLAudioElement) {
         audioElement.currentTime = 0;
         audioElement.play().catch(error => {
           console.log('Audio playback failed:', error);
-          // Fallback: could use Web Speech API or show a message
           alert('Audio pronunciation not available at the moment.');
         });
       }
     });
-
-    // RSS integration for featured articles
-    async function loadFeaturedRSSArticles() {
-      try {
-        const response = await fetch('/api/rss.json');
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        if (!data.success || !data.articles.length) {
-          return;
-        }
-
-        // Get the first 2 RSS articles to add to featured section
-        const rssFeaturedArticles = data.articles.slice(0, 2);
-        const featuredContainer = document.getElementById('featured-articles');
-        
-        if (!featuredContainer) return;
-
-        // Add RSS articles to the featured section
-        rssFeaturedArticles.forEach(article => {
-          const articleElement = createFeaturedArticleElement(article);
-          featuredContainer.appendChild(articleElement);
-        });
-
-      } catch (error) {
-        console.error('Error loading featured RSS articles:', error);
-      }
-    }
-
-    // Create featured article element for RSS articles
-    function createFeaturedArticleElement(article) {
-      const articleDiv = document.createElement('article');
-      articleDiv.className = 'border border-yellow-600/50 dark:border-yellow-400 rounded-lg p-6 hover:bg-white dark:hover:bg-slate-800/70 transition-all duration-300 bg-white/60 dark:bg-slate-800/40 shadow-sm hover:shadow-md';
-      
-      const dateStr = article.date ? new Date(article.date).toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric'
-      }) : '';
-
-      const categoryClass = article.category === 'engineering' ? 'bg-blue-500/20 text-blue-300' :
-                           article.category === 'product' ? 'bg-green-500/20 text-green-300' :
-                           article.category === 'curiosity' ? 'bg-orange-500/20 text-orange-300' :
-                           'bg-purple-500/20 text-purple-300';
-
-      articleDiv.innerHTML = `
-        <div class="flex items-center gap-4 mb-4">
-          <span class="px-3 py-1 text-sm font-medium rounded ${categoryClass}">
-            ${article.category.charAt(0).toUpperCase() + article.category.slice(1)}
-          </span>
-          ${dateStr ? `<time class="text-gray-500 dark:text-gray-400 text-sm">${dateStr}</time>` : ''}
-        </div>
-        
-        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 leading-tight">
-          <a href="${article.url}" target="_blank" rel="noopener noreferrer" class="hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors">
-            ${article.title}
-          </a>
-        </h3>
-        
-        <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
-          ${article.summary}
-        </p>
-      `;
-
-      return articleDiv;
-    }
-
-    // Load RSS articles when page loads
-    document.addEventListener('DOMContentLoaded', function() {
-      loadFeaturedRSSArticles();
-    });
   </script>
 </BaseLayout>
+
+<style>
+  /* Ensure timeline cards can expand to show full content */
+  .timeline-item {
+    min-height: 0;
+    overflow: visible;
+  }
+
+  /* Ensure description text is fully visible */
+  .timeline-item p {
+    overflow: visible;
+    text-overflow: unset;
+    white-space: normal;
+    word-wrap: break-word;
+  }
+
+  /* Ensure cards don't have height constraints */
+  .timeline-item > div {
+    min-height: 0;
+    overflow: visible;
+  }
+
+  /* Year group spacing */
+  .year-group + .year-group {
+    margin-top: 4rem;
+  }
+
+  .year-group-mobile + .year-group-mobile {
+    margin-top: 3rem;
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 title: "How Deel Went From Zero to $100M in 3 Months - Timing is Everything"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "While you've never heard of them, Deel cracked the code of perfect startup timing. Here's how they turned remote work chaos into massive opportunity."
 featured: false
 tags: ["startups"]

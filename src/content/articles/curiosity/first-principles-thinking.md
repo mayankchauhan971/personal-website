@@ -2,6 +2,7 @@
 title: "Why First Principles Thinking Could Transform Your Problem-Solving"
 date: "2024-01-15"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "What if you could break down any complex problem to its core and build innovative solutions from scratch? Here's the thinking framework that powers innovation."
 featured: false
 tags: ["product"]

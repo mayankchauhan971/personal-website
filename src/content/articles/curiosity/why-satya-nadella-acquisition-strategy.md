@@ -1,6 +1,7 @@
 ---
 title: "Why Satya Nadella's Microsoft Acquisition Strategy is Brilliant"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "38 acquisitions in 5 years isn't random - it's a calculated play to dominate AI, developer tools, and gaming. Here's the masterplan behind the buys."
 featured: false
 tags: ["startups"]

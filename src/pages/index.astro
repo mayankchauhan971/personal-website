@@ -1,315 +1,514 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import {
+  dateTimestamp,
+  estimateReadingTime,
+  extractFirstParagraphs,
+  formatDate,
+  formatSourceAttribution,
+  getCategoryLabel,
+  isLegacyLinkedIn,
+  normalizeTopic,
+  toDateString,
+} from '../lib/content.js';
 
-// Get local articles only for server-side rendering
-const localArticles = await getCollection('articles');
+const allArticles = await getCollection('articles');
 
-// Group local articles by category
-const localArticlesByCategory = {
-  engineering: localArticles.filter(article => article.data.category === 'engineering'),
-  product: localArticles.filter(article => article.data.category === 'product'),
-  curiosity: localArticles.filter(article => article.data.category === 'curiosity'),
-  'learn-in-public': localArticles.filter(article => article.data.category === 'learn-in-public'),
-  notes: localArticles.filter(article => article.data.category === 'notes')
-};
+const articleEntries = allArticles.filter((article) => article.data.category !== 'notes').map((article) => {
+  const legacy = isLegacyLinkedIn(article);
+  const date = toDateString(article.data.date);
+  const tags = article.data.tags ?? [];
+  const topics = new Set();
+  const categoryTopic = normalizeTopic(article.data.category);
+  if (categoryTopic) topics.add(categoryTopic);
+  for (const tag of tags) {
+    const topic = normalizeTopic(tag);
+    if (topic) topics.add(topic);
+  }
 
-// Calculate total counts (will be updated client-side)
-const initialCounts = {
-  all: localArticles.length,
-  engineering: localArticlesByCategory.engineering.length,
-  product: localArticlesByCategory.product.length,
-  curiosity: localArticlesByCategory.curiosity.length,
-  'learn-in-public': localArticlesByCategory['learn-in-public'].length,
-  notes: localArticlesByCategory.notes.length
-};
+  return {
+    kind: 'article',
+    id: article.id,
+    title: article.data.title ?? 'Untitled',
+    date,
+    dateLabel: formatDate(date),
+    timestamp: dateTimestamp(date),
+    url: `/articles/${article.id}`,
+    legacy,
+    summary: article.data.summary ?? article.data.subtitle ?? '',
+    paragraphs: legacy ? [] : extractFirstParagraphs(article.body, 2),
+    categoryLabel: getCategoryLabel(article.data.category),
+    readingTime: legacy ? null : estimateReadingTime(article.body),
+    tags,
+    topics: [...topics],
+  };
+});
+
+const articleNoteEntries = allArticles.filter((article) => article.data.category === 'notes').map((article) => {
+  const date = toDateString(article.data.date);
+  const tags = article.data.tags ?? [];
+  const topics = new Set();
+  for (const tag of tags) {
+    const topic = normalizeTopic(tag);
+    if (topic) topics.add(topic);
+  }
+
+  return {
+    kind: 'note',
+    id: article.id,
+    title: article.data.title ?? '',
+    theme: article.data.theme ?? '',
+    quote: article.data.quote ?? '',
+    attribution: formatSourceAttribution(article.data.source, article.data.author),
+    date,
+    dateLabel: formatDate(date),
+    timestamp: dateTimestamp(date),
+    url: `/articles/${article.id}`,
+    tags,
+    topics: [...topics],
+  };
+});
+
+const feedEntries = [...articleEntries, ...articleNoteEntries].sort((a, b) => {
+  if (b.timestamp !== a.timestamp) return b.timestamp - a.timestamp;
+  return a.title.localeCompare(b.title);
+});
 ---
 
-<BaseLayout title="Mayank Chauhan" description="Thoughts on product, engineering, and learning in public.">
+<BaseLayout title="Writing — Mayank Chauhan" description="Thoughts on product, engineering, and learning in public.">
   <div class="max-w-3xl mx-auto px-6 py-16">
-    <!-- Header Section -->
-    <section class="mb-16">
-      <p class="text-gray-600 dark:text-gray-400 leading-relaxed">
+    <header class="mb-12">
+      <h1 class="text-page-title font-bold text-gray-900 dark:text-white mb-4 font-mono">
+        Writing
+      </h1>
+      <p class="text-subtitle text-gray-600 dark:text-gray-400">
         Thoughts on product, engineering, and learning in public.
       </p>
-    </section>
+    </header>
 
-    <!-- Filter Tabs -->
-    <section class="mb-12">
-      <div class="flex flex-wrap gap-3">
-        <button 
-          class="article-filter px-4 py-2 text-sm font-medium text-yellow-600 dark:text-yellow-400 border-b-2 border-yellow-600 dark:border-yellow-400"
-          data-category="all"
+    <section class="mb-10" aria-label="Filter writing">
+      <div class="flex items-center gap-6 border-b border-gray-200 dark:border-slate-700 mb-4" role="group" aria-label="Content type">
+        <button
+          type="button"
+          class="feed-type-filter -mb-px pb-2 text-tab font-medium border-b-2 border-yellow-600 dark:border-yellow-400 text-yellow-600 dark:text-yellow-400 transition-colors"
+          data-filter-type="all"
+          aria-pressed="true"
         >
-          All
+          Everything
         </button>
-        <button 
-          class="article-filter px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-          data-category="product"
+        <button
+          type="button"
+          class="feed-type-filter -mb-px pb-2 text-tab font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+          data-filter-type="article"
+          aria-pressed="false"
         >
-          Product
+          Articles
         </button>
-        <button 
-          class="article-filter px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-          data-category="engineering"
-        >
-          Engineering
-        </button>
-        <button 
-          class="article-filter px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-          data-category="curiosity"
-        >
-          Curiosity
-        </button>
-        <button 
-          class="article-filter px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-          data-category="learn-in-public"
-        >
-          Learn in Public
-        </button>
-        <button 
-          class="article-filter px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-          data-category="notes"
+        <button
+          type="button"
+          class="feed-type-filter -mb-px pb-2 text-tab font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+          data-filter-type="note"
+          aria-pressed="false"
         >
           Notes
         </button>
       </div>
+
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2" role="group" aria-label="Filter by topic">
+        <button
+          type="button"
+          class="feed-topic-filter text-tab font-medium text-yellow-600 dark:text-yellow-400 transition-colors"
+          data-filter-topic="all"
+          aria-pressed="true"
+        >
+          All
+        </button>
+        <button
+          type="button"
+          class="feed-topic-filter text-tab text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+          data-filter-topic="product"
+          aria-pressed="false"
+        >
+          Product
+        </button>
+        <button
+          type="button"
+          class="feed-topic-filter text-tab text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+          data-filter-topic="engineering"
+          aria-pressed="false"
+        >
+          Engineering
+        </button>
+        <button
+          type="button"
+          class="feed-topic-filter text-tab text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+          data-filter-topic="curiosity"
+          aria-pressed="false"
+        >
+          Curiosity
+        </button>
+        <button
+          type="button"
+          class="feed-topic-filter text-tab text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+          data-filter-topic="learn-in-public"
+          aria-pressed="false"
+        >
+          Learn in Public
+        </button>
+      </div>
     </section>
 
-    <!-- Articles List -->
-    <section class="mb-16">
-      <!-- Loading indicator -->
-      <div id="loading-indicator" class="text-center py-8">
-        <div class="text-gray-500 dark:text-gray-400 text-sm">
-          Loading...
-        </div>
-      </div>
-      
-      <div class="space-y-8" id="articles-container">
-        {localArticles.map(article => (
-          <article 
-            class={`article-card group py-6 border-b border-gray-200 dark:border-gray-700 last:border-b-0 ${article.data.category}`}
-            data-category={article.data.category}
+    <p id="feed-count" class="text-meta text-gray-500 dark:text-gray-500 mb-2">
+      {feedEntries.length} {feedEntries.length === 1 ? 'entry' : 'entries'}
+    </p>
+
+    <div id="feed" class="border-t border-gray-200 dark:border-slate-700" aria-live="polite">
+      {feedEntries.map((entry) => (
+        entry.kind === 'article' ? (
+          <article
+            class="feed-entry py-8 border-b border-gray-200 dark:border-slate-700"
+            data-feed-entry
+            data-entry-type="article"
+            data-topics={entry.topics.join(' ')}
+            data-date={entry.date}
+            data-timestamp={Number.isFinite(entry.timestamp) ? String(entry.timestamp) : ''}
           >
-            <div class="flex items-start justify-between gap-6">
-              <!-- Content -->
-              <div class="flex-1">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
-                  <a href={`/articles/${article.id}`} class="block">
-                    {article.data.title ?? (article.data.quote ? `“${article.data.quote}”` : '')}
-                  </a>
-                </h2>
-                
-                <p class="text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">
-                  {article.data.summary ?? article.data.subtitle ?? (article.data.source ? `— ${article.data.source}` : '')}
-                </p>
-                
-                <div class="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                  <span class={`capitalize ${
-                    article.data.category === 'engineering' ? 'text-blue-500' :
-                    article.data.category === 'product' ? 'text-green-500' :
-                    article.data.category === 'curiosity' ? 'text-orange-500' :
-                    article.data.category === 'learn-in-public' ? 'text-pink-500' :
-                    article.data.category === 'notes' ? 'text-teal-500' :
-                    'text-purple-500'
-                  }`}>
-                    {article.data.category === 'learn-in-public' ? 'Learn in Public' :
-                     article.data.category.charAt(0).toUpperCase() + article.data.category.slice(1)}
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-2 text-meta font-semibold uppercase tracking-wider text-pink-600 dark:text-pink-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                Article
+              </span>
+              <span class="text-meta text-gray-500 dark:text-gray-400">
+                {entry.categoryLabel && <span>{entry.categoryLabel}</span>}
+                {entry.dateLabel && (
+                  <span>
+                    {entry.categoryLabel && ' · '}
+                    <time datetime={entry.date}>{entry.dateLabel}</time>
                   </span>
-                  
-                  {article.data.date && (
-                    <time datetime={article.data.date}>
-                      {new Date(article.data.date).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric'
-                      })}
-                    </time>
-                  )}
-                </div>
-              </div>
-              
-              <!-- Read more arrow -->
-              <div class="flex-shrink-0 pt-1">
-                <a 
-                  href={`/articles/${article.id}`}
-                  class="text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors"
-                >
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                  </svg>
-                </a>
-              </div>
+                )}
+                {entry.readingTime && (
+                  <span> · {entry.readingTime} min read</span>
+                )}
+              </span>
             </div>
-          </article>
-        ))}
-      </div>
-      
-      <!-- Empty state -->
-      <div id="no-articles" class="hidden text-center py-16">
-        <p class="text-gray-400">No articles found.</p>
-      </div>
-    </section>
 
-  <script>
-    // RSS feed integration and article filtering
-    let allArticles = [];
-    
-    // Fetch RSS feeds from our API endpoint
-    async function fetchRSSFeeds() {
-      try {
-        const response = await fetch('/api/rss.json');
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data = await response.json();
-        return data.success ? data.articles : [];
-      } catch (error) {
-        console.error('Error fetching RSS feeds:', error);
-        return [];
-      }
-    }
-    
-    // Create minimal article card HTML
-    function createArticleCard(article) {
-      const isExternal = article.external;
-      const dateStr = article.date ? new Date(article.date).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      }) : '';
-      
-      return `
-        <article class="article-card group py-6 border-b border-gray-200 dark:border-gray-700 last:border-b-0 ${article.category}" data-category="${article.category}">
-          <div class="flex items-start justify-between gap-6">
-            <!-- Content -->
-            <div class="flex-1">
-              <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
-                <a href="${article.url}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="block">
-                  ${article.title}
-                </a>
-              </h2>
-              
-              <p class="text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">
-                ${article.summary}
+            <h2 class="text-title font-semibold text-gray-900 dark:text-white mb-3">
+              <a href={entry.url} class="hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors">
+                {entry.title}
+              </a>
+            </h2>
+
+            {entry.legacy ? (
+              <p class="text-body text-gray-600 dark:text-gray-300">
+                {entry.summary}
               </p>
-              
-              <div class="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                <span class="capitalize ${
-                  article.category === 'engineering' ? 'text-blue-500' :
-                  article.category === 'product' ? 'text-green-500' :
-                  article.category === 'curiosity' ? 'text-orange-500' :
-                  article.category === 'learn-in-public' ? 'text-pink-500' :
-                  article.category === 'notes' ? 'text-teal-500' :
-                  'text-purple-500'
-                }">
-                  ${article.category === 'learn-in-public' ? 'Learn in Public' :
-                    article.category.charAt(0).toUpperCase() + article.category.slice(1)}
-                </span>
-                
-                ${dateStr ? `<time datetime="${article.date}">${dateStr}</time>` : ''}
+            ) : (
+              <div class="feed-excerpt space-y-2 text-body text-gray-600 dark:text-gray-300">
+                {entry.paragraphs.map((paragraph) => (
+                  <p set:html={paragraph} />
+                ))}
               </div>
-            </div>
-            
-            <!-- Read more arrow -->
-            <div class="flex-shrink-0 pt-1">
-              <a href="${article.url}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${isExternal ? 'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14' : 'M17 8l4 4m0 0l-4 4m4-4H3'}"></path>
-                </svg>
+            )}
+
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-5">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-gray-500 dark:text-gray-400">
+                {entry.tags.map((tag) => (
+                  <span>#{tag}</span>
+                ))}
+              </div>
+              <a
+                href={entry.url}
+                class="text-link font-medium text-yellow-600 dark:text-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-300 transition-colors"
+                aria-label={`Continue reading ${entry.title}`}
+              >
+                Continue Reading →
               </a>
             </div>
-          </div>
-        </article>
-      `;
-    }
-    
-    // Load RSS feeds and combine with local articles
-    async function loadAllArticles() {
-      const loadingIndicator = document.getElementById('loading-indicator');
-      
-      try {
-        const rssArticles = await fetchRSSFeeds();
-        
-        const localArticleElements = document.querySelectorAll('.article-card[data-category]');
-        const localArticles = Array.from(localArticleElements).map(el => {
-          const titleElement = el.querySelector('h2 a');
-          const summaryElement = el.querySelector('p');
-          const timeElement = el.querySelector('time');
-          
-          return {
-            title: titleElement?.textContent || '',
-            summary: summaryElement?.textContent || '',
-            url: titleElement?.href || '',
-            date: timeElement?.getAttribute('datetime') || '',
-            category: el.getAttribute('data-category'),
-            external: false,
-            source: 'local'
-          };
-        });
-        
-        allArticles = [...localArticles, ...rssArticles];
-        
-        allArticles.sort((a, b) => {
-          if (!a.date && !b.date) return 0;
-          if (!a.date) return 1;
-          if (!b.date) return -1;
-          return new Date(b.date) - new Date(a.date);
-        });
-        
-        renderArticles();
-        
-      } catch (error) {
-        console.error('Error loading articles:', error);
-      } finally {
-        if (loadingIndicator) {
-          loadingIndicator.style.display = 'none';
-        }
-      }
-    }
-    
-    function renderArticles(filterCategory = 'all') {
-      const container = document.getElementById('articles-container');
-      if (!container) return;
-      
-      const filteredArticles = filterCategory === 'all' 
-        ? allArticles 
-        : allArticles.filter(article => article.category === filterCategory);
-      
-      container.innerHTML = filteredArticles.map(createArticleCard).join('');
-      
-      const noArticlesMessage = document.getElementById('no-articles');
-      if (noArticlesMessage) {
-        if (filteredArticles.length === 0) {
-          noArticlesMessage.classList.remove('hidden');
-        } else {
-          noArticlesMessage.classList.add('hidden');
-        }
-      }
-    }
-    
-    // Article filtering functionality
-    document.addEventListener('DOMContentLoaded', function() {
-      const filterButtons = document.querySelectorAll('.article-filter');
-      
-      filterButtons.forEach(button => {
-        button.addEventListener('click', function() {
-          const selectedCategory = this.getAttribute('data-category');
-          
-          // Update button states
-          filterButtons.forEach(btn => {
-            btn.classList.remove('text-yellow-600', 'dark:text-yellow-400', 'border-b-2', 'border-yellow-600', 'dark:border-yellow-400');
-            btn.classList.add('text-gray-500', 'dark:text-gray-400');
-          });
-          
-          this.classList.add('text-yellow-600', 'dark:text-yellow-400', 'border-b-2', 'border-yellow-600', 'dark:border-yellow-400');
-          this.classList.remove('text-gray-500', 'dark:text-gray-400');
-          
-          renderArticles(selectedCategory);
-        });
+          </article>
+        ) : (
+          <article
+            class="feed-entry feed-note py-8 pl-5 md:pl-6 border-l-2 border-green-500/70 border-b border-gray-200 dark:border-slate-700"
+            data-feed-entry
+            data-entry-type="note"
+            data-topics={entry.topics.join(' ')}
+            data-date={entry.date}
+            data-timestamp={Number.isFinite(entry.timestamp) ? String(entry.timestamp) : ''}
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-2 text-meta font-semibold uppercase tracking-wider text-green-600 dark:text-green-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                Note
+              </span>
+              {entry.dateLabel && (
+                <time datetime={entry.date} class="text-meta text-gray-500 dark:text-gray-400">
+                  {entry.dateLabel}
+                </time>
+              )}
+            </div>
+
+            {entry.title && (
+              <h2 class="text-title font-semibold text-gray-900 dark:text-white mb-1">
+                {entry.title}
+              </h2>
+            )}
+            {entry.theme && (
+              <p class="text-meta text-gray-500 dark:text-gray-400 mb-4">{entry.theme}</p>
+            )}
+
+            {entry.quote && (
+              <p class="text-body text-gray-700 dark:text-gray-300">{entry.quote}</p>
+            )}
+
+            {entry.attribution && (
+              <p class="mt-2 text-meta text-gray-500 dark:text-gray-400">
+                {entry.attribution}
+              </p>
+            )}
+
+            {entry.tags.length > 0 && (
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-4 text-meta text-gray-500 dark:text-gray-400">
+                {entry.tags.map((tag) => (
+                  <span>#{tag}</span>
+                ))}
+              </div>
+            )}
+          </article>
+        )
+      ))}
+    </div>
+
+    <div id="empty-feed" class="hidden py-10 text-gray-600 dark:text-gray-400" role="status">
+      No writing matches these filters.
+    </div>
+  </div>
+
+  <script>
+    const feed = document.getElementById('feed');
+    const emptyFeed = document.getElementById('empty-feed');
+    const feedCount = document.getElementById('feed-count');
+    const typeButtons = Array.from(document.querySelectorAll('[data-filter-type]'));
+    const topicButtons = Array.from(document.querySelectorAll('[data-filter-topic]'));
+
+    let activeType = 'all';
+    let activeTopic = 'all';
+
+    const activeTypeClasses = ['border-yellow-600', 'dark:border-yellow-400', 'text-yellow-600', 'dark:text-yellow-400'];
+    const inactiveTypeClasses = ['border-transparent', 'text-gray-500', 'dark:text-gray-400'];
+
+    function applyFilters() {
+      if (!feed) return;
+      const entries = Array.from(feed.querySelectorAll('[data-feed-entry]'));
+      let visibleCount = 0;
+
+      entries.forEach((entry) => {
+        const typeOk = activeType === 'all' || entry.dataset.entryType === activeType;
+        const topics = (entry.dataset.topics || '').split(/\s+/).filter(Boolean);
+        const topicOk = activeTopic === 'all' || topics.includes(activeTopic);
+        const show = typeOk && topicOk;
+        entry.classList.toggle('hidden', !show);
+        if (show) visibleCount += 1;
       });
-      
-      loadAllArticles();
+
+      if (feedCount) {
+        feedCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'entry' : 'entries'}`;
+      }
+      if (emptyFeed) {
+        emptyFeed.classList.toggle('hidden', visibleCount !== 0);
+      }
+    }
+
+    function setTypeFilter(type) {
+      activeType = type;
+      typeButtons.forEach((button) => {
+        const active = button.dataset.filterType === type;
+        button.setAttribute('aria-pressed', String(active));
+        activeTypeClasses.forEach((cls) => button.classList.toggle(cls, active));
+        inactiveTypeClasses.forEach((cls) => button.classList.toggle(cls, !active));
+      });
+      applyFilters();
+    }
+
+    function setTopicFilter(topic) {
+      activeTopic = topic;
+      topicButtons.forEach((button) => {
+        const active = button.dataset.filterTopic === topic;
+        button.setAttribute('aria-pressed', String(active));
+        button.classList.toggle('text-yellow-600', active);
+        button.classList.toggle('dark:text-yellow-400', active);
+        button.classList.toggle('text-gray-500', !active);
+        button.classList.toggle('dark:text-gray-400', !active);
+      });
+      applyFilters();
+    }
+
+    typeButtons.forEach((button) => {
+      button.addEventListener('click', () => setTypeFilter(button.dataset.filterType || 'all'));
     });
+    topicButtons.forEach((button) => {
+      button.addEventListener('click', () => setTopicFilter(button.dataset.filterTopic || 'all'));
+    });
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[char]));
+    }
+
+    function formatDateValue(value) {
+      if (!value) return '';
+      const iso = String(value).slice(0, 10);
+      const parsed = new Date(`${iso}T00:00:00Z`);
+      if (Number.isNaN(parsed.getTime())) return iso;
+      return parsed.toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+    }
+
+    function categoryLabel(category) {
+      if (!category) return '';
+      if (category === 'learn-in-public') return 'Learn in Public';
+      return category.charAt(0).toUpperCase() + category.slice(1);
+    }
+
+    function createExternalEntry(article) {
+      const el = document.createElement('article');
+      const date = article.date ? String(article.date).slice(0, 10) : '';
+      const timestamp = date ? Date.parse(`${date}T00:00:00Z`) : NaN;
+      const category = categoryLabel(article.category);
+      const dateLabel = formatDateValue(date);
+      const topic = String(article.category || '').toLowerCase().replace(/[\s_]+/g, '-');
+
+      el.className = 'feed-entry py-8 border-b border-gray-200 dark:border-slate-700';
+      el.setAttribute('data-feed-entry', '');
+      el.dataset.entryType = 'article';
+      el.dataset.topics = topic;
+      el.dataset.date = date;
+      el.dataset.timestamp = Number.isFinite(timestamp) ? String(timestamp) : '';
+
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-2 text-meta font-semibold uppercase tracking-wider text-pink-600 dark:text-pink-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+            Article
+          </span>
+          <span class="text-meta text-gray-500 dark:text-gray-400">
+            ${category ? `<span>${escapeHtml(category)}</span>` : ''}
+            ${dateLabel ? `<span>${category ? ' · ' : ''}<time datetime="${escapeHtml(date)}">${escapeHtml(dateLabel)}</time></span>` : ''}
+          </span>
+        </div>
+        <h2 class="text-title font-semibold text-gray-900 dark:text-white mb-3">
+          <a href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors">
+            ${escapeHtml(article.title)}
+          </a>
+        </h2>
+        <p class="text-body text-gray-600 dark:text-gray-300">${escapeHtml(article.summary)}</p>
+        <div class="flex flex-wrap items-center justify-end gap-3 mt-5">
+          <a
+            href="${escapeHtml(article.url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-link font-medium text-yellow-600 dark:text-yellow-400 hover:text-yellow-700 dark:hover:text-yellow-300 transition-colors"
+          >
+            Read on Substack ↗
+          </a>
+        </div>
+      `;
+      return el;
+    }
+
+    function sortFeedByDate() {
+      if (!feed) return;
+      const entries = Array.from(feed.querySelectorAll('[data-feed-entry]'));
+      entries.sort((a, b) => {
+        const aTime = a.dataset.timestamp ? Number(a.dataset.timestamp) : -Infinity;
+        const bTime = b.dataset.timestamp ? Number(b.dataset.timestamp) : -Infinity;
+        return bTime - aTime;
+      });
+      entries.forEach((entry) => feed.appendChild(entry));
+    }
+
+    async function loadExternalArticles() {
+      if (!feed) return;
+      try {
+        const response = await fetch('/api/rss.json');
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!data.success || !Array.isArray(data.articles)) return;
+        data.articles.forEach((article) => {
+          if (!article.title || !article.url) return;
+          feed.appendChild(createExternalEntry(article));
+        });
+        sortFeedByDate();
+        applyFilters();
+      } catch (error) {
+        console.error('Error loading RSS articles:', error);
+      }
+    }
+
+    loadExternalArticles();
   </script>
 </BaseLayout>
+
+<style is:global>
+  .feed-excerpt a {
+    @apply text-yellow-600 dark:text-yellow-400 underline decoration-dotted underline-offset-2 hover:text-yellow-700 dark:hover:text-yellow-300;
+  }
+
+  .feed-excerpt code {
+    @apply bg-gray-100 dark:bg-slate-800/60 text-yellow-700 dark:text-yellow-300 px-1.5 py-0.5 rounded text-body;
+  }
+
+  .feed-note-prose {
+    @apply text-gray-700 dark:text-gray-300;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .feed-note-prose h2 {
+    @apply text-title font-semibold text-gray-900 dark:text-white mt-6 mb-3 first:mt-2;
+  }
+
+  .feed-note-prose h3 {
+    @apply text-subheading font-semibold text-gray-900 dark:text-white mt-5 mb-2;
+  }
+
+  .feed-note-prose p {
+    margin-bottom: 8px;
+  }
+
+  .feed-note-prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  .feed-note-prose ul {
+    @apply list-disc pl-5 mb-4 space-y-2 marker:text-green-600 dark:marker:text-green-400;
+  }
+
+  .feed-note-prose ol {
+    @apply list-decimal pl-5 mb-4 space-y-2;
+  }
+
+  .feed-note-prose li {
+    @apply pl-1;
+  }
+
+  .feed-note-prose strong {
+    @apply text-gray-900 dark:text-white font-semibold;
+  }
+
+  .feed-note-prose a {
+    @apply text-yellow-600 dark:text-yellow-400 underline decoration-dotted underline-offset-2 hover:text-yellow-700 dark:hover:text-yellow-300 break-words;
+  }
+
+  .feed-note-prose blockquote {
+    @apply border-l-2 border-green-500/50 pl-4 italic text-gray-600 dark:text-gray-400 my-4;
+  }
+</style>

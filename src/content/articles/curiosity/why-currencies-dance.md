@@ -1,6 +1,7 @@
 ---
 title: "Why Do Currencies Dance? The Hidden Forces Behind Exchange Rates"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "Ever wondered why the dollar rises while the pound falls? Here's what really makes currencies fluctuate and how it affects your wallet."
 featured: false
 tags: ["economics"]

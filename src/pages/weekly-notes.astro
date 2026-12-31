@@ -25,10 +25,10 @@ const description = "An ongoing public log of reflections, lessons, experiments,
 <BaseLayout title={pageTitle} description={description}>
   <div class="max-w-3xl mx-auto px-6 py-16">
     <header class="mb-20">
-      <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-6 font-mono">
+      <h1 class="text-page-title font-bold text-gray-900 dark:text-white mb-6 font-mono">
         Weekly Notes
       </h1>
-      <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed max-w-2xl font-mono">
+      <p class="text-subtitle text-gray-600 dark:text-gray-400 max-w-2xl font-mono">
         A living archive of growth, reflections, and lessons. This is a space for honest, 
         unpolished thoughts on work, health, and curiosity. Updated weekly (mostly).
       </p>
@@ -43,11 +43,11 @@ const description = "An ongoing public log of reflections, lessons, experiments,
 
           <header class="mb-8">
             <div class="flex items-center gap-4 mb-2">
-              <h2 class="text-2xl font-bold text-gray-900 dark:text-white font-mono">
+              <h2 class="text-title font-bold text-gray-900 dark:text-white font-mono">
                 Week {note.data.week}, {note.data.year}
               </h2>
             </div>
-            <time class="text-sm text-gray-500 dark:text-gray-500 font-mono">
+            <time class="text-meta text-gray-500 dark:text-gray-500 font-mono">
               {note.data.date && new Date(note.data.date).toLocaleDateString('en-US', {
                 month: 'long',
                 day: 'numeric',
@@ -56,7 +56,7 @@ const description = "An ongoing public log of reflections, lessons, experiments,
             </time>
           </header>
 
-          <div class="prose prose-slate dark:prose-invert prose-headings:font-mono prose-headings:text-xl prose-headings:mt-12 prose-headings:mb-6 prose-p:text-gray-600 dark:prose-p:text-gray-300 prose-p:mb-6 prose-li:text-gray-600 dark:prose-li:text-gray-300 prose-strong:text-gray-900 dark:prose-strong:text-white max-w-none">
+          <div class="prose text-body prose-slate dark:prose-invert prose-headings:font-mono prose-headings:mt-12 prose-headings:mb-6 prose-strong:text-gray-900 dark:prose-strong:text-white max-w-none">
             <note.Content />
           </div>
         </article>
@@ -75,7 +75,10 @@ const description = "An ongoing public log of reflections, lessons, experiments,
 <style is:global>
   /* Custom prose overrides for the journal feel */
   .prose h2 {
-    @apply text-lg font-bold border-b border-gray-100 dark:border-slate-800 pb-2 mt-12 mb-6;
+    @apply text-title font-bold border-b border-gray-100 dark:border-slate-800 pb-2 mt-12 mb-6;
+  }
+  .prose p {
+    @apply mb-2 last:mb-0;
   }
   .prose ul {
     @apply list-none pl-0 space-y-3 mb-8;

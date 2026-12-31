@@ -1,6 +1,7 @@
 ---
 title: "What DaMENSCH Knows About Customer Retention That Big Brands Don't"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "This D2C clothing brand is beating giants like Jockey at their own game. The secret? It's all in the post-purchase experience."
 featured: false
 tags: ["startups"]

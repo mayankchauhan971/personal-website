@@ -7,7 +7,7 @@ featured: false
 tags: ["ai-engineering", "learning-in-public", "llms", "career-transition"]
 ---
 
-The death of software engineering has been looming for quite some time now. Frontier labs are pushing SOTA models every few weeks, and the market is flooded with increasingly capable models at pretty much every price point. You can build a pretty decent software product with these models today. Regardless of whether you're an AI fanatic or a critic, it's getting harder to ignore what's happening.
+The so called "death" of software engineering has been looming for quite some time now. Frontier labs are pushing SOTA models every few weeks, and the market is flooded with increasingly capable models at pretty much every price point. You can build a pretty decent software product with these models today. Regardless of whether you're an AI fanatic or a critic, it's getting harder to ignore what's happening.
 
 I've been a power user of LLMs for over two years now. At Uber, I've also spent time building systems around them to automate a good chunk of my day-to-day work. My alerts get triaged on it's own, I have a learning system in place to keep track of comments I get on my diffs (PRs) and design docs and ensuring those are not repeated again, have automated testing so all my changes go through an agent which plays around and test things on dev env. And of course writing code, maintaining context hygiene and doing minimum passes of codebase and pulling relevant things from MCP and codebase to keep prevent polluting context. Result of spending 2-3 hours every week to optimize the flows.
 

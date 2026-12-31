@@ -1,6 +1,7 @@
 ---
 title: "Why India Can't Build Skyscrapers Despite Having a Booming Economy"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "With 24 skyscrapers compared to China's 1100, India's building restrictions are reshaping its cities in unexpected ways. The reason? FSI regulations."
 featured: false
 tags: ["economics"]

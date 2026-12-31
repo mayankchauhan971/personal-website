@@ -1,6 +1,7 @@
 ---
 title: "Why Netflix's Biggest Innovation Is Now Its Biggest Problem"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "Binge-watching revolutionized entertainment, but it's creating an unsustainable content crisis. Here's why Netflix might be trapped by its own success."
 featured: false
 tags: ["startups"]

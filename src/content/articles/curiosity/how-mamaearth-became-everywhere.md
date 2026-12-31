@@ -1,6 +1,7 @@
 ---
 title: "How Mamaearth Became Everywhere - The D2C Marketing Playbook"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "From a millennial mom's struggle to a brand that's impossible to avoid. Here's how Mamaearth cracked the D2C code through relentless positioning."
 featured: false
 tags: ["startups"]

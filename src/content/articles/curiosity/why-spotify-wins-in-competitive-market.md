@@ -1,6 +1,7 @@
 ---
 title: "Why Spotify Wins in a Market Where They Can't Control Supply or Demand"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "Caught between powerful record labels and cash-rich competitors, Spotify's survival depends on being smarter, not richer. Here's their data-driven strategy."
 featured: false
 tags: ["startups"]

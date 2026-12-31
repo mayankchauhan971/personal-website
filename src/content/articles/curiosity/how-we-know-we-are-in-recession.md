@@ -1,6 +1,7 @@
 ---
 title: "How Do We Know We're in a Recession? The Indicators Everyone Should Watch"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "Beyond the simple GDP rule, there are hidden signals that predict economic downturns. Here are the metrics that really matter."
 featured: false
 tags: ["economics"]

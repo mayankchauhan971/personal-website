@@ -1,6 +1,7 @@
 ---
 title: "Why Indians Are Buying Houses While the World Holds Back"
 category: "curiosity"
+legacyLinkedIn: true
 subtitle: "As global housing markets cool down due to recession fears, India's housing prices keep climbing. What's driving this contrarian trend?"
 featured: false
 tags: ["economics"]
